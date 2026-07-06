@@ -2,6 +2,7 @@ package com.climalert.climalert.application;
 
 import com.climalert.climalert.domain.DatoClima;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -24,8 +25,16 @@ public class NotificacionesService {
     mensaje.setSubject("ALERTA CLIMÁTICA");
     mensaje.setText(construirCuerpo(dato));
 
-    mailSender.send(mensaje);
-    System.out.println("[NotificacionesService] Correo de alerta enviado.");
+    try {
+      mailSender.send(mensaje);
+      System.out.println("[NotificacionesService] [EXITO] Correo de alerta enviado a los destinatarios.");
+
+    } catch (MailException e) {
+      // si falla el envío atrapamos la excepción para que no corte la ejecución
+      // en 1 minuto va a volver a intentar enviar el mail
+      System.err.println("[NotificacionesService] [ERROR GRAVE] No se pudo enviar el correo de alerta.");
+      System.err.println("[NotificacionesService] [DETALLE] Motivo: " + e.getMessage());
+    }
   }
 
   private String construirCuerpo(DatoClima dato) {
